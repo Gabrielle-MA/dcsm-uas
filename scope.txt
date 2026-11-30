@@ -1,0 +1,7 @@
+UAS DCSM — jaringan lab privat VMware VMnet8 192.168.92.0/24.
+Proxmox 192.168.92.141; MicroK8s control plane dcsm-a/b/c .110/.111/.112; worker dcsm-d .113.
+Browser Windows hanya melalui HTTPS 192.168.92.120, VIP MetalLB pada Traefik.
+Gateway dan storage memakai Service ClusterIP, bukan akses publik. API dan SSH operator terpisah.
+Tidak membuka port ke internet, tidak menguji sistem pihak ketiga, data demo dummy saja.
+Empat VM berbagi satu Proxmox dan satu laptop fisik: bukan multisite atau HA host fisik.
+Penulis inti storage-a; tidak mempromosikan cadangan secara otomatis.

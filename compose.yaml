@@ -1,0 +1,31 @@
+services:
+  storage-a:
+    image: localhost/dcsm:lab-v1
+    command: [python, -m, app.storage.main]
+    environment: {NODE: storage-a, REPLICAS: 'storage-b:8443,storage-c:8443'}
+    volumes: ['./.runtime/pki/storage-a:/tls:ro', 'data-a:/data']
+  storage-b:
+    image: localhost/dcsm:lab-v1
+    command: [python, -m, app.storage.main]
+    environment: {NODE: storage-b}
+    volumes: ['./.runtime/pki/storage-b:/tls:ro', 'data-b:/data']
+  storage-c:
+    image: localhost/dcsm:lab-v1
+    command: [python, -m, app.storage.main]
+    environment: {NODE: storage-c}
+    volumes: ['./.runtime/pki/storage-c:/tls:ro', 'data-c:/data']
+  gateway:
+    image: localhost/dcsm:lab-v1
+    command: [python, -m, app.gateway.main]
+    volumes: ['./.runtime/pki/gateway:/tls:ro', 'data-gateway:/data']
+  web:
+    image: localhost/dcsm:lab-v1
+    environment: {PUBLIC_ORIGIN: 'https://localhost:9443', UVICORN_SSL_KEYFILE: /browser/tls.key, UVICORN_SSL_CERTFILE: /browser/tls.crt}
+    command: [python, -m, uvicorn, 'app.web.main:app', --host, '0.0.0.0', --port, '8080', --ssl-keyfile, /browser/tls.key, --ssl-certfile, /browser/tls.crt]
+    ports: ['127.0.0.1:9443:8080']
+    volumes: ['./.runtime/pki/web:/tls:ro', './.runtime/pki/browser:/browser:ro']
+volumes:
+  data-a: {}
+  data-b: {}
+  data-c: {}
+  data-gateway: {}

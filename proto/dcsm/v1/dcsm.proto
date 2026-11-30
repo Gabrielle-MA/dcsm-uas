@@ -1,0 +1,40 @@
+syntax = "proto3";
+package dcsm.v1;
+
+message Empty {}
+message Credentials { string username = 1; string password = 2; }
+message Session { string token = 1; }
+message Identity { string username = 1; string role = 2; string clearance = 3; }
+message ObjectId { string id = 1; }
+message Metadata {
+  string id = 1;
+  string name = 2;
+  string label = 3;
+  string owner = 4;
+  uint64 size = 5;
+  string sha256 = 6;
+  uint64 version = 7;
+  string operation = 8;
+  bool deleted = 9;
+}
+message Catalog { repeated Metadata objects = 1; }
+message ObjectData { Metadata meta = 1; bytes data = 2; }
+message UploadRequest { string name = 1; string label = 2; uint64 size = 3; string sha256 = 4; bytes data = 5; }
+service Gateway {
+  rpc Login(Credentials) returns (Session);
+  rpc Logout(Empty) returns (Empty);
+  rpc WhoAmI(Empty) returns (Identity);
+  rpc List(Empty) returns (Catalog);
+  rpc Upload(UploadRequest) returns (Metadata);
+  rpc Download(ObjectId) returns (ObjectData);
+  rpc Delete(ObjectId) returns (Metadata);
+}
+service Storage {
+  rpc List(Empty) returns (Catalog);
+  rpc Stat(ObjectId) returns (Metadata);
+  rpc Upload(ObjectData) returns (Metadata);
+  rpc Download(ObjectId) returns (ObjectData);
+  rpc Delete(ObjectId) returns (Metadata);
+  rpc Stage(ObjectData) returns (Empty);
+  rpc Commit(ObjectData) returns (Empty);
+}
